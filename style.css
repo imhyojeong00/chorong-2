@@ -1,0 +1,74 @@
+@font-face {
+    font-family: "HY font";
+    src: url("./fonts/hy엽서m-yoond1004.ttf")  format("truetype");
+    font-weight: 500;
+    font-style: normal; 
+    font-display: block;
+}
+
+:root {
+    --cell: 30px;/*이미지 한 칸 크기 (원래 이미지 너비와 같음)*/
+    --gap: 6px;/*이미지 사이 간격 - 원래 모습과 비교해서 이 숫자만 조절하면 됨*/
+    --text-offset: 4px;/*텍스트가 이미지 아래쪽 끝에서 얼마나 더 내려가는지 - 원래보다 위/아래면 이 숫자만 조절하면 됨*/
+}
+
+body {
+    font-family: "HY font";
+    margin: 0;
+    padding: 5px 5px 0 5px;/*아래 여백 5px는 .wrap 안쪽으로 옮김 (맨 아랫줄 텍스트가 잘리지 않게)*/
+}
+
+/* 모든 이미지를 감싸는 영역: 화면에 꽉 차는 줄/칸 수만큼만 보여줌 */
+.wrap {
+    display: grid;
+    /*들어갈 수 있는 만큼 칸을 만들고, 남는 공간은 칸 크기에 아주 조금씩 나눠줌 → 오른쪽/아래에 빈 공간이 안 남음*/
+    grid-template-columns: repeat(auto-fill, minmax(var(--cell), 1fr));
+    grid-template-rows: repeat(auto-fill, minmax(calc(var(--cell) + var(--gap)), 1fr));/*한 줄 = 이미지 + 아래 간격*/
+    grid-auto-rows: 0;/*화면에 안 들어가는 줄은 높이 0으로 만들어 숨김 → 스크롤 없음, 이미지 안 잘림*/
+    column-gap: var(--gap);
+    row-gap: 0;/*줄 간격은 아래 .image-box 안에서 처리(숨겨진 줄이 공간을 차지하지 않게)*/
+    box-sizing: border-box;
+    height: calc(100vh - 5px);
+    padding-bottom: 5px;/*화면에서 이미지가 차지하는 영역은 그대로, 맨 아랫줄 텍스트가 보일 여유 공간*/
+    overflow: hidden;
+}
+
+img {
+    position: absolute;/*칸 크기에 이미지 크기가 영향을 주지 않게*/
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: calc(100% - var(--gap));/*아래 간격만큼 빼고 이미지 크기 정하기*/
+    object-fit: contain;/*이미지가 잘리지 않게 칸 안에 맞춤*/
+    /*transition: transform 0.2s ease;*//*부드럽게 하는 역할인데 없어도 괜찮은 것 같음 */
+    transform-origin: center center;/*가운데 기준으로 크기 조절*/
+}
+
+/* 이미지와 텍스트를 묶는 영역 */
+.image-box {
+    font-family: "HY font";
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+}
+
+/*이미지 위에 텍스트 배치*/
+.hover-text/*마우스 올리면 텍스트 보이는 기능*/ {
+    position: absolute;/*위치 조정을 위해서 써야댐*/
+    top: calc(100% - var(--gap) + var(--text-offset));/*이미지 아래쪽 끝에서 --text-offset만큼 아래*/
+    left: 50%;
+    transform: translate(-50%, -50%);/*텍스트 위치 조정*/
+
+    opacity: 0;
+    pointer-events: none;
+
+    color: black;
+    font-size: 9px;
+    white-space: nowrap;/*줄바꿈 안하게*/
+}
+
+/*텍스트표시*/
+.image-box:hover .hover-text {
+    opacity: 1;
+}
